@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${project.name}">Project Details</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+
+<div class="container mt-5">
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 th:text="${project.name}">Project Name</h2>
+            <a th:href="@{/projects}" class="btn btn-sm btn-outline-secondary">Go Back to Projects</a>
+        </div>
+        <div class="card-body">
+            <p class="card-text" th:text="${project.description}">Project Description.</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Add New Task</h4>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/projects/{projectId}/tasks/save(projectId=${project.id})}" method="post" th:object="${newTask}">
+                <div class="form-row">
+                    <div class="form-group col-md-8">
+                        <label for="title">Task Title</label>
+                        <input type="text" th:field="*{title}" class="form-control" id="title" placeholder="Briefly describe the task" required>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="status">Status</label>
+                        <select th:field="*{status}" id="status" class="form-control">
+                            <option value="Waiting">Waiting</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <h4>Tasks</h4>
+    <div th:if="${project.tasks.isEmpty()}">
+        <div class="alert alert-info">There are no tasks for this project.</div>
+    </div>
+    <ul class="list-group" th:if="${!project.tasks.isEmpty()}">
+        <li class="list-group-item d-flex justify-content-between align-items-center" th:each="task : ${project.tasks}">
+            <span th:text="${task.title}">Task Title</span>
+            <div>
+                <span class="badge badge-pill mr-3"
+                    th:text="${task.status}"
+                    th:classappend="${task.status == 'Completed' ? 'badge-success' : (task.status == 'In Progress' ? 'badge-warning' : 'badge-secondary')}">
+                    Status
+                </span>
+
+                 <a th:href="@{/projects/{projectId}/tasks/delete/{taskId}(projectId=${project.id}, taskId=${task.id})}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Are you sure about deleting this task?');">Delete</a>
+            </div>
+        </li>
+    </ul>
+</div>
+
+</body>
+</html>
+
